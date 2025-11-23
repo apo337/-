@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เขาค้อ ดินแดนแห่งทะเลหมอกและขุนเขา</title>
+    <!-- โหลด Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Font Awesome สำหรับไอคอนสวยงาม -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- โหลด AOS (Animate on Scroll) Library สำหรับลูกเล่นการปรากฏตัว -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <!-- กำหนดค่าเริ่มต้นของ Tailwind และฟอนต์ -->
+    <style>
+        /* ใช้ Font สวยงาม: Prompt */
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+        
+        /* ================================================= */
+        /* 1. Dynamic Animated Background (ลูกเล่นพื้นหลังขยับ) */
+        /* ================================================= */
+        body {
+            font-family: 'Prompt', sans-serif;
+            color: #1f2937; /* สีตัวอักษรเข้มขึ้น */
+            scroll-behavior: smooth;
+            /* Animated Gradient: สร้างเอฟเฟกต์หมอกเคลื่อนไหวช้าๆ */
+            background: linear-gradient(-45deg, #e0f2f1, #cfd8dc, #e1e9ed, #f0f4f8);
+            background-size: 400% 400%;
+            animation: gradient-shift 20s ease infinite; /* เคลื่อนไหวช้าและต่อเนื่อง */
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ================================================= */
+        /* 2. Micro-Interactions & Transitions (ความสมูท) */
+        /* ================================================= */
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth Cubic Bezier */
+        }
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02); /* ยกลอยมากขึ้น */
+            box-shadow: 0 25px 50px rgba(49, 46, 129, 0.3); /* เงาเข้มขึ้น */
+        }
+
+        .cta-button {
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.6); /* เงาสี Teal */
+        }
+        .cta-button:hover {
+            background-color: #115e59; /* Darker Teal */
+            box-shadow: 0 12px 35px rgba(20, 184, 166, 0.8);
+            transform: scale(1.05); /* เน้นการขยายตัว */
+        }
+
+        /* สไตล์สำหรับเมนูนำทางด้านในสถานที่ท่องเที่ยว/คาเฟ่ */
+        .category-tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 4px solid transparent;
+            padding-bottom: 0.75rem;
+            font-weight: 500;
+        }
+        .category-tab:hover {
+            color: #4f46e5;
+            border-bottom-color: #a5b4fc; /* subtle hover line */
+        }
+        .category-tab.active {
+            font-weight: 700;
+            color: #4f46e5;
+            border-bottom: 4px solid #4f46e5;
+        }
+
+        /* Text Shadow for Headings (ตัวอักษรมีมิติ) */
+        .heading-shadow {
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ================================================= */
+        /* 3. Typography refinement (ปรับตัวอักษร) */
+        /* ================================================= */
+        .font-light-sub {
+             font-weight: 300; /* ใช้สำหรับคำบรรยายให้ดูสบายตา */
+        }
+    </style>
+</head>
+<body onload="showView('homepage')">
+
+    <!-- 1. ส่วนหัว (Header/Navigation Bar) -->
+    <header class="bg-white bg-opacity-95 backdrop-blur-sm shadow-xl sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- โลโก้/ชื่อเว็บไซต์ -->
+            <a href="#" onclick="showView('homepage')" class="text-3xl font-extrabold text-indigo-700 hover:text-indigo-900 transition duration-300 transform hover:scale-105 heading-shadow">
+                KHAO KHO GUIDE
+            </a>
+
+            <!-- เมนูสำหรับ Desktop -->
+            <div class="hidden md:flex space-x-10 font-medium text-lg">
+                <a href="#" onclick="showView('homepage')" class="text-gray-600 hover:text-indigo-600 transition duration-200 hover:font-semibold">หน้าหลัก</a>
+                <a href="#" onclick="showView('attractions')" class="text-gray-600 hover:text-indigo-600 transition duration-200 hover:font-semibold">สถานที่ท่องเที่ยว</a>
+                <a href="#" onclick="showView('cafes')" class="text-gray-600 hover:text-indigo-600 transition duration-200 hover:font-semibold">คาเฟ่</a>
+                <a href="#" onclick="showView('contact')" class="text-gray-600 hover:text-indigo-600 transition duration-200 hover:font-semibold">ติดต่อเรา</a>
+            </div>
+
+            <!-- Hamburger Icon สำหรับ Mobile -->
+            <button id="menu-button" class="md:hidden text-gray-600 focus:outline-none p-2 rounded-lg hover:bg-gray-100 transition duration-150">
+                <i class="fas fa-bars w-6 h-6"></i>
+            </button>
+        </nav>
+
+        <!-- เมนูสำหรับ Mobile (ซ่อนอยู่) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 py-2">
+            <a href="#" onclick="showView('homepage'); closeMobileMenu();" class="block px-6 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">หน้าหลัก</a>
+            <a href="#" onclick="showView('attractions'); closeMobileMenu();" class="block px-6 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">สถานที่ท่องเที่ยว</a>
+            <a href="#" onclick="showView('cafes'); closeMobileMenu();" class="block px-6 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">คาเฟ่</a>
+            <a href="#" onclick="showView('contact'); closeMobileMenu();" class="block px-6 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 transition">ติดต่อเรา</a>
+        </div>
+    </header>
+
+    <!-- 2. ส่วนเนื้อหาหลัก (Main Content) -->
+    <main class="container mx-auto pt-8 pb-16 px-4 sm:px-6 lg:px-8">
+
+        <!-- ============================================================================== -->
+        <!-- A. หน้าหลัก (Homepage) - ใช้พื้นหลังแบบใสเพื่อให้เห็น Dynamic Background -->
+        <!-- ============================================================================== -->
+        <section id="homepage" class="hidden">
+            <!-- Hero Section - ใช้สีขาวแบบกึ่งใสเพื่อให้เห็นพื้นหลังเคลื่อนไหว -->
+            <div class="bg-white bg-opacity-70 backdrop-blur-sm rounded-3xl shadow-2xl p-6 md:p-16 mb-12 border-b-4 border-indigo-400">
+                <div data-aos="fade-up" data-aos-duration="1200">
+                    <h1 class="text-4xl md:text-7xl font-extrabold text-gray-900 mb-6 text-center tracking-wider heading-shadow">
+                        เขาค้อ...ดินแดนแห่งทะเลหมอก
+                    </h1>
+                    <!-- คำพูดแนะนำเชิญชวน -->
+                    <p class="text-xl md:text-2xl text-gray-600 text-center max-w-4xl mx-auto mb-10 leading-relaxed font-light-sub" data-aos="fade-up" data-aos-delay="300">
+                        "สัมผัสความงามของขุนเขาที่โอบล้อม พร้อมสูดอากาศบริสุทธิ์ให้เต็มปอด
+                        เขาค้อ จังหวัดเพชรบูรณ์ รอคุณมาค้นพบความมหัศจรรย์ของธรรมชาติที่นี่"
+                    </p>
+                    <div class="text-center" data-aos="zoom-in" data-aos-delay="600">
+                        <a href="#" onclick="showView('attractions')" class="cta-button inline-block bg-teal-500 text-white text-xl font-semibold px-12 py-4 rounded-full hover:bg-teal-600 transition duration-300 transform">
+                            เริ่มต้นการเดินทาง <i class="fas fa-mountain ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- วิดีโอแนะนำ (Placeholder) - เพิ่ม AOS -->
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 mb-12" data-aos="fade-right" data-aos-duration="1000">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-l-4 border-indigo-500 pl-4 heading-shadow">
+                    วิดีโอแนะนำเขาค้อ
+                </h2>
+                <div class="aspect-w-16 aspect-h-9 w-full rounded-2xl overflow-hidden shadow-2xl transform hover:scale-[1.005] transition duration-500">
+                    <!-- จำลองวิดีโอ YouTube iframe -->
+                    <iframe 
+                        class="w-full h-96"
+                        src="https://www.youtube.com/embed/H0d87v9I0QY?controls=0" 
+                        title="Khao Kho travel video placeholder" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- แผนที่เขาค้อ (ใช้งานจริง) - เพิ่ม AOS -->
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8" data-aos="fade-left" data-aos-duration="1000">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-l-4 border-indigo-500 pl-4 heading-shadow">
+                    ภาพรวมแผนที่เขาค้อ
+                </h2>
+                <div class="w-full h-96 rounded-2xl overflow-hidden border border-gray-200 shadow-2xl">
+                    <!-- แผนที่จำลอง Google Maps (เขาค้อ) -->
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15259.93226485896!2d100.99966100155054!3d16.63750538118671!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311a2f9b2d3989c9%3A0x101b46a9a3b6810!2z4Lir4Lin4LiV4Lin4Li04LmA4LiK4Lih4LmM4Lij4Liw4Liw4Lih4LmA4Lin4LiZ4LmM4Lix4Lia4Liy!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth" 
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ============================================================================== -->
+        <!-- B. หน้าสถานที่ท่องเที่ยว (Attractions) -->
+        <!-- ============================================================================== -->
+        <section id="attractions" class="hidden flex-col items-center py-10">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-8 text-center heading-shadow" data-aos="fade-down">
+                สถานที่ท่องเที่ยวห้ามพลาด
+            </h1>
+            
+            <!-- Category Selector (วัด / ที่ท่องเที่ยว) -->
+            <div class="flex space-x-8 mb-10 text-xl md:text-2xl border-b border-gray-300 w-full justify-center" data-aos="fade-up" data-aos-delay="200">
+                <span id="attraction-tab-temple" class="category-tab active" onclick="filterAttractions('temple')">
+                    <i class="fas fa-archway mr-2 text-indigo-500"></i> วัด
+                </span>
+                <span id="attraction-tab-spot" class="category-tab" onclick="filterAttractions('spot')">
+                    <i class="fas fa-route mr-2 text-indigo-500"></i> ที่ท่องเที่ยว
+                </span>
+            </div>
+
+            <!-- Content Area for Attractions -->
+            <div id="attraction-content" class="w-full max-w-6xl space-y-12">
+                <!-- Data will be rendered here by JavaScript -->
+            </div>
+        </section>
+
+
+        <!-- ============================================================================== -->
+        <!-- C. หน้าคาเฟ่ (Cafes) -->
+        <!-- ============================================================================== -->
+        <section id="cafes" class="hidden flex-col items-center py-10">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-8 text-center heading-shadow" data-aos="fade-down">
+                คาเฟ่และร้านกาแฟน่ารัก
+            </h1>
+            
+            <!-- Category Selector -->
+            <div class="flex space-x-8 mb-10 text-xl md:text-2xl border-b border-gray-300 w-full justify-center" data-aos="fade-up" data-aos-delay="200">
+                <span id="cafe-tab-view" class="category-tab active" onclick="filterCafes('view')">
+                    <i class="fas fa-tree mr-2 text-teal-500"></i> คาเฟ่วิวสวย
+                </span>
+                <span id="cafe-tab-design" class="category-tab" onclick="filterCafes('design')">
+                    <i class="fas fa-brush mr-2 text-teal-500"></i> คาเฟ่ดีไซน์เด่น
+                </span>
+            </div>
+
+            <!-- Content Area for Cafes -->
+            <div id="cafe-content" class="w-full max-w-6xl space-y-12">
+                <!-- Data will be rendered here by JavaScript -->
+            </div>
+        </section>
+
+
+        <!-- ============================================================================== -->
+        <!-- D. หน้าติดต่อเรา (Contact) -->
+        <!-- ============================================================================== -->
+        <section id="contact" class="hidden flex-col items-center justify-center min-h-[60vh] py-10">
+            <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 w-full max-w-4xl border-t-8 border-teal-500" data-aos="zoom-in" data-aos-duration="1000">
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-6 text-center heading-shadow">
+                    ติดต่อเรา
+                </h1>
+                <p class="text-lg text-gray-600 mb-8 text-center font-light-sub">
+                    หากมีข้อสงสัย ข้อเสนอแนะ หรือต้องการลงโฆษณาในเว็บไซต์ของเรา กรุณากรอกแบบฟอร์มด้านล่างนี้
+                </p>
+
+                <form class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">ชื่อ - นามสกุล</label>
+                        <input type="text" id="name" name="name" placeholder="ระบุชื่อของคุณ" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">อีเมล</label>
+                        <input type="email" id="email" name="email" placeholder="ตัวอย่าง: example@mail.com" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-700 mb-1">ข้อความ</label>
+                        <textarea id="message" name="message" rows="4" placeholder="กรุณาระบุข้อความที่ต้องการติดต่อ" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-teal-500 focus:border-teal-500 transition duration-150"></textarea>
+                    </div>
+                    <button type="button" onclick="showContactMessage()" class="w-full cta-button bg-teal-600 text-white text-lg font-semibold px-4 py-3 rounded-xl hover:bg-teal-700 transition duration-300">
+                        ส่งข้อความ <i class="fas fa-paper-plane ml-2"></i>
+                    </button>
+                    <!-- Message Box for Submission Status -->
+                    <div id="contact-status" class="hidden mt-4 p-4 rounded-xl text-center bg-green-100 text-green-700 font-medium">
+                        ขอบคุณสำหรับข้อความของคุณ! เราจะติดต่อกลับโดยเร็วที่สุด
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 3. ส่วนท้าย (Footer) -->
+    <footer class="bg-gray-900 text-white py-10 mt-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-left">
+                <!-- คอลัมน์ 1: โลโก้ -->
+                <div class="col-span-1 md:col-span-2">
+                    <h4 class="text-2xl font-bold text-indigo-400 mb-3 heading-shadow">
+                        KHAO KHO GUIDE
+                    </h4>
+                    <p class="text-gray-400 text-sm font-light-sub">
+                        เพื่อนร่วมเดินทางที่ดีที่สุดของคุณในการสำรวจความงามของเขาค้อ จังหวัดเพชรบูรณ์
+                    </p>
+                </div>
+
+                <!-- คอลัมน์ 2: ลิงก์ -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-white">
+                        สำรวจ
+                    </h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" onclick="showView('attractions')" class="hover:text-indigo-400 transition hover:translate-x-1 transform inline-block">สถานที่ท่องเที่ยว</a></li>
+                        <li><a href="#" onclick="showView('cafes')" class="hover:text-indigo-400 transition hover:translate-x-1 transform inline-block">คาเฟ่</a></li>
+                        <li><a href="#" onclick="showView('homepage')" class="hover:text-indigo-400 transition hover:translate-x-1 transform inline-block">แผนที่</a></li>
+                    </ul>
+                </div>
+
+                <!-- คอลัมน์ 3: ติดตามเรา -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-white">
+                        ติดตามเรา
+                    </h4>
+                    <div class="flex space-x-4 justify-center md:justify-start">
+                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition transform hover:scale-125 hover:rotate-6"><i class="fab fa-facebook-f fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition transform hover:scale-125 hover:rotate-6"><i class="fab fa-instagram fa-lg"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-indigo-400 transition transform hover:scale-125 hover:rotate-6"><i class="fab fa-line fa-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ลิขสิทธิ์ -->
+            <div class="border-t border-gray-800 pt-6 mt-6">
+                <p class="text-sm text-gray-400 font-light-sub">
+                    &copy; 2025 Khao Kho Guide. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- 4. JavaScript Logic -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // ข้อมูลจำลองสถานที่ท่องเที่ยว
+        const attractionsData = [
+            {
+                id: 'w1',
+                name: 'วัดพระธาตุผาซ่อนแก้ว',
+                type: 'temple',
+                description: 'วัดที่โดดเด่นด้วยองค์พระเจดีย์และอาคารประดับประดาด้วยเครื่องเบญจรงค์และลูกปัดหลากสีสัน ตั้งอยู่ท่ามกลางหุบเขาที่สวยงาม',
+                image: 'https://placehold.co/600x400/546E7A/FFFFFF?text=วัดพระธาตุผาซ่อนแก้ว',
+                map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3831.6094627257217!2d100.99220037599017!3d16.637532324021287!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311a2f4cc14d59a7%3A0x6b610c3c861e60f9!2z4Lir4Li04LiX4Liy4LiV4LmI4LiZ4Lij4Liw4LiH4LmA4LiV4LiZ4LmJ4LiV4Lih4LmI4Lia!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth'
+            },
+            {
+                id: 's1',
+                name: 'ภูทับเบิก',
+                type: 'spot',
+                description: 'จุดชมวิวที่สูงที่สุดในจังหวัดเพชรบูรณ์ สัมผัสทะเลหมอกได้ตลอดปี พร้อมไร่กะหล่ำปลีอันกว้างใหญ่ เป็นจุดหมายยอดนิยมของนักท่องเที่ยว',
+                image: 'https://placehold.co/600x400/4CAF50/FFFFFF?text=ภูทับเบิก+ทะเลหมอก',
+                map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3826.852720993172!2d101.0772023164993!3d17.00067678303028!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x312450821d331901%3A0xe54d682496a7d76a!2z4Lir4Li04LiX4Liy4LiV4LiB4Lij4Lmg4LiC4Lix4Lih4LmA4LiZ4Liq4Liy!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth'
+            },
+            {
+                id: 's2',
+                name: 'ทุ่งกังหันลมเขาค้อ',
+                type: 'spot',
+                description: 'กังหันลมขนาดใหญ่ที่ตั้งเรียงรายบนเนินเขา เป็นจุดถ่ายภาพที่สวยงามและเป็นสัญลักษณ์ของเขาค้อ',
+                image: 'https://placehold.co/600x400/7E57C2/FFFFFF?text=ทุ่งกังหันลม',
+                map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3831.905615785002!2d100.99955431649887!3d16.61191208316104!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311a2f643e1d6d37%3A0xa643b4d241743f11!2z4Lir4Liy4LiK4Liy4Lir4LiZ4Lij4LmA4Lih4Li04LiZ4Lij4LiH4LmA4LiV4LiZ4LmJ4LiV4Lih4LmI4Lia!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth'
+            }
+        ];
+
+        // ข้อมูลจำลองคาเฟ่
+        const cafesData = [
+            {
+                id: 'c1',
+                name: 'Pino Latte Resort & Cafe',
+                type: 'view',
+                description: 'คาเฟ่วิวหลักล้าน มองเห็นวัดผาซ่อนแก้วได้อย่างชัดเจน บรรยากาศดี กาแฟและขนมอร่อย มีมุมถ่ายรูปมากมาย',
+                image: 'https://placehold.co/600x400/90A4AE/FFFFFF?text=Pino+Latte',
+                map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3831.6094627257217!2d100.99220037599017!3d16.637532324021287!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311a2f4cc14d59a7%3A0x6b610c3c861e60f9!2z4Lir4Li04LiX4Liy4LiV4LmI4LiZ4Lij4Liw4LiH4LmA4LiV4LiZ4LmJ4LiV4Lih4LmI4Lia!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth'
+            },
+            {
+                id: 'c2',
+                name: 'The Front by BN Farm',
+                type: 'design',
+                description: 'คาเฟ่ที่มีดีไซน์ทันสมัย เน้นพื้นที่สีเขียว และมีมุมถ่ายรูปเก๋ๆ พร้อมวิวธรรมชาติของเขาค้อ',
+                image: 'https://placehold.co/600x400/FFB74D/333333?text=The+Front+Cafe',
+                map_embed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3831.905615785002!2d100.99955431649887!3d16.61191208316104!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311a2f643e1d6d37%3A0xa643b4d241743f11!2z4Lir4Liy4LiK4Liy4Lir4LiZ4Lij4LmA4Lih4Li04LiZ4Lij4LiH4LmA4LiV4LiZ4LmJ4LiV4Lih4LmI4Lia!5e0!3m2!1sth!2sth!4v1700687103362!5m2!1sth!2sth'
+            }
+        ];
+        
+        // ฟังก์ชันสำหรับสลับหน้า (View)
+        function showView(viewId) {
+            // ซ่อนทุกหน้า
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('flex', 'flex-col'); 
+            });
+
+            // แสดงหน้าที่เลือก
+            const target = document.getElementById(viewId);
+            if (target) {
+                target.classList.remove('hidden');
+                
+                if (viewId === 'attractions' || viewId === 'cafes' || viewId === 'contact') {
+                    target.classList.add('flex', 'flex-col');
+                }
+            }
+
+            // จัดการเฉพาะหน้า Attractions/Cafes เพื่อให้แสดงผลเริ่มต้น
+            if (viewId === 'attractions') {
+                filterAttractions('temple'); 
+            } else if (viewId === 'cafes') {
+                filterCafes('view'); 
+            }
+            
+            // ปิดเมนูมือถือหลังจากนำทาง (หากเปิดอยู่)
+            closeMobileMenu();
+            // Scroll to the top of the main content area for a smooth transition feeling
+            document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // รีเฟรช AOS เมื่อเปลี่ยนหน้า
+            AOS.refresh(); 
+        }
+        
+        // ฟังก์ชันสำหรับเปิด/ปิดเมนูมือถือ
+        document.getElementById('menu-button').addEventListener('click', function() {
+            var mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        function closeMobileMenu() {
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        // ฟังก์ชันสำหรับแสดงข้อความสถานะการติดต่อ
+        function showContactMessage() {
+            const statusBox = document.getElementById('contact-status');
+            statusBox.classList.remove('hidden');
+            // ซ่อนข้อความสถานะหลังจาก 5 วินาที
+            setTimeout(() => {
+                statusBox.classList.add('hidden');
+            }, 5000); 
+            // ล้างฟอร์ม (ถ้ามี)
+            document.getElementById('name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('message').value = '';
+        }
+
+        // ฟังก์ชันสำหรับสร้าง HTML Card ของสถานที่/คาเฟ่
+        function createItemCard(item, index) {
+            // กำหนดทิศทาง AOS ให้สลับกันเพื่อความสวยงาม
+            const aosDirection = index % 2 === 0 ? 'fade-right' : 'fade-left';
+            
+            return `
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden md:flex card-hover"
+                     data-aos="${aosDirection}" data-aos-duration="1000" data-aos-delay="${index * 150}">
+                    <!-- ภาพประกอบ -->
+                    <div class="md:w-1/3">
+                        <img src="${item.image}" alt="ภาพ ${item.name}" 
+                             class="w-full h-64 md:h-full object-cover transform hover:scale-110 transition duration-700 ease-in-out">
+                    </div>
+
+                    <!-- รายละเอียด -->
+                    <div class="p-6 md:p-8 md:w-2/3">
+                        <h3 class="text-3xl font-bold text-indigo-700 mb-3">${item.name}</h3>
+                        <p class="text-gray-600 mb-6 font-light-sub">${item.description}</p>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <!-- แผนที่พร้อมใช้งานจริง -->
+                            <div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-800 border-b pb-1">
+                                    <i class="fas fa-map-marker-alt mr-2 text-red-500"></i> แผนที่
+                                </h4>
+                                <div class="w-full h-48 rounded-xl overflow-hidden border border-gray-200 shadow-md">
+                                    <iframe 
+                                        src="${item.map_embed}" 
+                                        width="100%" 
+                                        height="100%" 
+                                        style="border:0;" 
+                                        allowfullscreen="" 
+                                        loading="lazy" 
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                    </iframe>
+                                </div>
+                            </div>
+                            
+                            <!-- ข้อมูลเพิ่มเติม -->
+                            <div>
+                                <h4 class="text-xl font-semibold mb-3 text-gray-800 border-b pb-1">
+                                    <i class="fas fa-info-circle mr-2 text-blue-500"></i> ข้อมูล
+                                </h4>
+                                <ul class="text-gray-600 space-y-2 font-light-sub">
+                                    <li><i class="far fa-clock mr-2 text-indigo-400"></i> เวลาทำการ: 08:00 - 18:00 น.</li>
+                                    <li><i class="fas fa-phone mr-2 text-indigo-400"></i> โทรศัพท์: XXX-XXX-XXXX</li>
+                                    <li><i class="fas fa-money-bill-wave mr-2 text-indigo-400"></i> ค่าเข้า: (ระบุตามสถานที่)</li>
+                                </ul>
+                                <a href="${item.map_embed}" target="_blank" class="mt-4 inline-block text-teal-600 hover:text-teal-800 font-medium transition duration-300 transform hover:translate-x-2 hover:font-bold">
+                                    นำทางด้วย Google Maps <i class="fas fa-external-link-alt ml-1 text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ฟังก์ชันสำหรับกรองและแสดงสถานที่ท่องเที่ยว
+        function filterAttractions(type) {
+            const content = document.getElementById('attraction-content');
+            const tabTemple = document.getElementById('attraction-tab-temple');
+            const tabSpot = document.getElementById('attraction-tab-spot');
+
+            // อัปเดต Active Tab
+            document.querySelectorAll('#attractions .category-tab').forEach(t => t.classList.remove('active'));
+            if (type === 'temple') {
+                tabTemple.classList.add('active');
+            } else {
+                tabSpot.classList.add('active');
+            }
+
+            // กรองข้อมูลและสร้าง HTML
+            const filteredData = attractionsData.filter(item => item.type === type);
+            content.innerHTML = filteredData.map(createItemCard).join('');
+            
+            AOS.refreshHard(); // บังคับรีเฟรช AOS หลังการโหลดเนื้อหาใหม่
+        }
+
+        // ฟังก์ชันสำหรับกรองและแสดงคาเฟ่
+        function filterCafes(type) {
+            const content = document.getElementById('cafe-content');
+            const tabView = document.getElementById('cafe-tab-view');
+            const tabDesign = document.getElementById('cafe-tab-design');
+
+            // อัปเดต Active Tab
+            document.querySelectorAll('#cafes .category-tab').forEach(t => t.classList.remove('active'));
+            if (type === 'view') {
+                tabView.classList.add('active');
+            } else {
+                tabDesign.classList.add('active');
+            }
+
+            // กรองข้อมูลและสร้าง HTML
+            const filteredData = cafesData.filter(item => item.type === type);
+            content.innerHTML = filteredData.map(createItemCard).join('');
+
+            AOS.refreshHard(); // บังคับรีเฟรช AOS หลังการโหลดเนื้อหาใหม่
+        }
+
+        // เริ่มต้น AOS เมื่อหน้าโหลด
+        window.onload = function() {
+            AOS.init({
+                once: true, 
+                easing: 'ease-out-cubic', // ปรับให้สมูทขึ้น
+                duration: 1000 
+            });
+            showView('homepage');
+        };
+
+    </script>
+</body>
+</html>
